@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Management · Program Delivery</title>
+<link rel="stylesheet" href="https://unpkg.com/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root{
+  --bg:#f8f9fa;--surface:#fff;--surface2:#f1f3f5;--border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.2);
+  --text:#1a1a2e;--text2:#555;--text3:#888;
+  --green:#22c55e;--green-bg:#dcfce7;--green-text:#15803d;
+  --amber:#f59e0b;--amber-bg:#fef3c7;--amber-text:#92400e;
+  --red:#ef4444;--red-bg:#fee2e2;--red-text:#991b1b;
+  --blue:#3b82f6;--blue-bg:#dbeafe;--blue-text:#1e40af;
+  --purple:#8b5cf6;--purple-bg:#ede9fe;--purple-text:#5b21b6;
+  --accent:#2563eb;--radius:10px;--radius-sm:6px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0f172a;--surface:#1e293b;--surface2:#334155;--border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+  --green-bg:#14532d;--green-text:#86efac;--amber-bg:#451a03;--amber-text:#fcd34d;
+  --red-bg:#450a0a;--red-text:#fca5a5;--blue-bg:#1e3a5f;--blue-text:#93c5fd;
+  --purple-bg:#3b0764;--purple-text:#c4b5fd;
+}}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh;}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.back-btn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text3);text-decoration:none;padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);}
+.back-btn:hover{color:var(--text);}
+.nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;display:flex;overflow-x:auto;}
+.nav-btn{padding:11px 16px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap;}
+.nav-btn:hover{color:var(--text);}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+.main{max-width:900px;margin:0 auto;padding:28px 20px;}
+.section{display:none;}.section.active{display:block;}
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px;}
+.form-card.editing{border:2px solid var(--accent);}
+.form-title{font-size:16px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.form-title i{color:var(--text3);font-size:18px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-full{grid-column:1/-1;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-label{font-size:12px;font-weight:500;color:var(--text2);}
+.form-label .req{color:var(--red);margin-left:2px;}
+input[type=text],input[type=date],select,textarea{
+  padding:8px 12px;border:1px solid var(--border2);border-radius:var(--radius-sm);
+  background:var(--surface);color:var(--text);font-size:13px;font-family:inherit;width:100%;
+  transition:border-color 0.15s,box-shadow 0.15s;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,0.12);}
+textarea{resize:vertical;min-height:80px;line-height:1.5;}
+.checkbox-row{display:flex;align-items:center;gap:8px;padding:8px 0;}
+.checkbox-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:pointer;}
+.checkbox-row label{font-size:13px;color:var(--text2);cursor:pointer;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s;}
+.btn-primary{background:var(--accent);color:#fff;}.btn-primary:hover{background:#1d4ed8;}
+.btn-secondary{background:var(--surface2);color:var(--text2);border:1px solid var(--border2);}.btn-secondary:hover{color:var(--text);}
+.btn-danger{background:var(--red-bg);color:var(--red-text);}.btn-danger:hover{background:var(--red);color:#fff;}
+.btn-sm{padding:5px 10px;font-size:12px;}
+.form-actions{display:flex;gap:10px;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;}
+.badge-green{background:var(--green-bg);color:var(--green-text);}
+.badge-amber{background:var(--amber-bg);color:var(--amber-text);}
+.badge-red{background:var(--red-bg);color:var(--red-text);}
+.badge-blue{background:var(--blue-bg);color:var(--blue-text);}
+.badge-gray{background:var(--surface2);color:var(--text2);}
+.record-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:8px;display:flex;align-items:flex-start;gap:12px;}
+.record-item:hover{border-color:var(--border2);}
+.record-body{flex:1;}
+.record-title{font-size:13px;font-weight:500;}
+.record-meta{font-size:12px;color:var(--text3);margin-top:3px;}
+.tab-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.tab-header h2{font-size:16px;font-weight:600;}
+.filter-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3);}
+.empty-state i{font-size:36px;margin-bottom:10px;display:block;}
+.section-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin:16px 0 8px;}
+.spinner{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--text3);font-size:13px;gap:8px;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:var(--surface);padding:12px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;opacity:0;transform:translateY(8px);transition:all 0.25s;z-index:999;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.success{background:#15803d;}
+.toast.error{background:var(--red);}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr;}.main{padding:16px;}.header{padding:12px 16px;}.nav{padding:0 10px;}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <a class="back-btn" href="/"><i class="ti ti-arrow-left" aria-hidden="true"></i> Dashboard</a>
+    <div>
+      <div style="font-size:18px;font-weight:600;">Data Management</div>
+      <div style="font-size:12px;color:var(--text3);">Changes save directly to the database</div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showTab('deliverables',this)"><i class="ti ti-list-check"></i> Deliverables</button>
+  <button class="nav-btn" onclick="showTab('milestones',this)"><i class="ti ti-flag"></i> Milestones</button>
+  <button class="nav-btn" onclick="showTab('risks',this)"><i class="ti ti-alert-triangle"></i> Risks</button>
+  <button class="nav-btn" onclick="showTab('actions',this)"><i class="ti ti-bolt"></i> Actions</button>
+  <button class="nav-btn" onclick="showTab('questions',this)"><i class="ti ti-help"></i> Open Questions</button>
+  <button class="nav-btn" onclick="showTab('model',this)"><i class="ti ti-versions"></i> Model Versions</button>
+</div>
+
+<div class="main">
+
+  <!-- DELIVERABLES -->
+  <div id="section-deliverables" class="section active">
+    <div class="tab-header">
+      <h2>Deliverables</h2>
+      <button class="btn btn-primary" onclick="openForm('deliverable')"><i class="ti ti-plus" aria-hidden="true"></i> Add Deliverable</button>
+    </div>
+    <div class="filter-bar">
+      <select id="dlv-filter-env" onchange="renderList('deliverable')" style="max-width:200px;">
+        <option value="">All Environments</option><option value="QA">QA</option><option value="Prod">Prod</option>
+      </select>
+      <select id="dlv-filter-status" onchange="renderList('deliverable')" style="max-width:200px;">
+        <option value="">All Statuses</option><option value="done">Done</option><option value="prog">In Progress</option><option value="plan">Planned</option>
+      </select>
+      <input type="text" id="dlv-search" placeholder="Search…" oninput="renderList('deliverable')" style="max-width:200px;">
+    </div>
+    <div id="deliverable-list"><div class="spinner"><i class="ti ti-loader-2"></i> Loading…</div></div>
+    <div id="deliverable-form" class="form-card editing" style="display:none;">
+      <div class="form-title"><i class="ti ti-list-check" aria-hidden="true"></i> <span id="dlv-form-title">Add Deliverable</span></div>
+      <input type="hidden" id="dlv-id">
+      <div class="form-grid">
+        <div class="form-group form-full"><label class="form-label">Title <span class="req">*</span></label><input type="text" id="dlv-title" placeholder="e.g. NPD Validation &amp; Feedback V4.8"></div>
+        <div class="form-group"><label class="form-label">Environment</label><select id="dlv-env"><option value="QA">QA</option><option value="Prod">Prod</option></select></div>
+        <div class="form-group"><label class="form-label">Status</label><select id="dlv-status"><option value="plan">Planned</option><option value="prog">In Progress</option><option value="done">Done</option></select></div>
+        <div class="form-group"><label class="form-label">Target Date</label><input type="text" id="dlv-target" placeholder="e.g. Jul 15, 2026"></div>
+        <div class="form-group"><label class="form-label">Owner</label><input type="text" id="dlv-owner" list="owners-list" placeholder="e.g. NER, NPD, Dev Team"></div>
+        <div class="form-group"><label class="form-label">ADO Reference</label><input type="text" id="dlv-ado" placeholder="e.g. Feature 1290619"></div>
+        <div class="form-group form-full"><label class="form-label">Notes / Status Updates</label><textarea id="dlv-notes" placeholder="Add dated notes…"></textarea></div>
+        <div class="form-group"><div class="checkbox-row"><input type="checkbox" id="dlv-key"><label for="dlv-key">Key Dependency (★)</label></div></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="saveRecord('deliverable')"><i class="ti ti-check" aria-hidden="true"></i> Save</button>
+        <button class="btn btn-secondary" onclick="closeForm('deliverable')">Cancel</button>
+        <button class="btn btn-danger btn-sm" id="dlv-delete-btn" onclick="deleteRecord('deliverable')" style="display:none;margin-left:auto;"><i class="ti ti-trash" aria-hidden="true"></i> Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MILESTONES -->
+  <div id="section-milestones" class="section">
+    <div class="tab-header"><h2>Milestones</h2><button class="btn btn-primary" onclick="openForm('milestone')"><i class="ti ti-plus" aria-hidden="true"></i> Add Milestone</button></div>
+    <div id="milestone-list"><div class="spinner"><i class="ti ti-loader-2"></i> Loading…</div></div>
+    <div id="milestone-form" class="form-card editing" style="display:none;">
+      <div class="form-title"><i class="ti ti-flag" aria-hidden="true"></i> <span id="ms-form-title">Add Milestone</span></div>
+      <input type="hidden" id="ms-id">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Section / Area <span class="req">*</span></label><input type="text" id="ms-section" placeholder="e.g. Person Authority Build"></div>
+        <div class="form-group"><label class="form-label">Milestone Name <span class="req">*</span></label><input type="text" id="ms-name" placeholder="e.g. Basis Person Authority Build Up"></div>
+        <div class="form-group"><label class="form-label">Team</label><input type="text" id="ms-team" list="teams-list" placeholder="e.g. NER, NPD, Labs"></div>
+        <div class="form-group"><label class="form-label">Health</label><select id="ms-health"><option value="Green">Green</option><option value="Amber">Amber</option><option value="Red">Red</option></select></div>
+        <div class="form-group"><label class="form-label">Status</label><select id="ms-status"><option value="In Progress">In Progress</option><option value="Complete">Complete</option><option value="Not Started">Not Started</option></select></div>
+        <div class="form-group"><label class="form-label">Owner</label><input type="text" id="ms-owner" list="owners-list" placeholder="e.g. Claudia Schulz"></div>
+        <div class="form-group form-full"><label class="form-label">Current State <small style="color:var(--text3)">(one point per line)</small></label><textarea id="ms-current" rows="4" placeholder="Describe current progress…"></textarea></div>
+        <div class="form-group form-full"><label class="form-label">Risks <small style="color:var(--text3)">(one per line)</small></label><textarea id="ms-risks" rows="3" placeholder="List current risks…"></textarea></div>
+        <div class="form-group form-full"><label class="form-label">Next Steps <small style="color:var(--text3)">(one per line)</small></label><textarea id="ms-next" rows="3" placeholder="List next steps…"></textarea></div>
+        <div class="form-group form-full"><label class="form-label">Business Impact <small style="color:var(--text3)">(one per line)</small></label><textarea id="ms-impact" rows="2" placeholder="Describe business impact…"></textarea></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="saveRecord('milestone')"><i class="ti ti-check" aria-hidden="true"></i> Save</button>
+        <button class="btn btn-secondary" onclick="closeForm('milestone')">Cancel</button>
+        <button class="btn btn-danger btn-sm" id="ms-delete-btn" onclick="deleteRecord('milestone')" style="display:none;margin-left:auto;"><i class="ti ti-trash" aria-hidden="true"></i> Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RISKS -->
+  <div id="section-risks" class="section">
+    <div class="tab-header"><h2>Risks</h2><button class="btn btn-primary" onclick="openForm('risk')"><i class="ti ti-plus" aria-hidden="true"></i> Add Risk</button></div>
+    <div id="risk-list"><div class="spinner"><i class="ti ti-loader-2"></i> Loading…</div></div>
+    <div id="risk-form" class="form-card editing" style="display:none;">
+      <div class="form-title"><i class="ti ti-alert-triangle" aria-hidden="true"></i> <span id="risk-form-title">Add Risk</span></div>
+      <input type="hidden" id="risk-id">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Reference <span class="req">*</span></label><input type="text" id="risk-ref" placeholder="e.g. R006"></div>
+        <div class="form-group"><label class="form-label">Title <span class="req">*</span></label><input type="text" id="risk-title" placeholder="Short risk title"></div>
+        <div class="form-group"><label class="form-label">Category</label><select id="risk-category"><option>Resource &amp; Dependency</option><option>Entity Merge Quality</option><option>Authority Build</option><option>Timeline</option></select></div>
+        <div class="form-group"><label class="form-label">Severity</label><select id="risk-severity"><option>High</option><option>Medium</option><option>Low</option></select></div>
+        <div class="form-group"><label class="form-label">Status</label><select id="risk-status"><option>Open</option><option>Mitigated</option><option>Closed</option></select></div>
+        <div class="form-group"><label class="form-label">ADO Reference</label><input type="text" id="risk-ado" placeholder="e.g. Epic 1457192"></div>
+        <div class="form-group form-full"><label class="form-label">Description</label><textarea id="risk-desc" placeholder="Describe the risk…"></textarea></div>
+        <div class="form-group form-full"><label class="form-label">Blockers</label><textarea id="risk-blockers" placeholder="List blockers…"></textarea></div>
+        <div class="form-group form-full"><label class="form-label">Comments / Mitigation notes</label><textarea id="risk-comments" placeholder="Add mitigation actions…"></textarea></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="saveRecord('risk')"><i class="ti ti-check" aria-hidden="true"></i> Save</button>
+        <button class="btn btn-secondary" onclick="closeForm('risk')">Cancel</button>
+        <button class="btn btn-danger btn-sm" id="risk-delete-btn" onclick="deleteRecord('risk')" style="display:none;margin-left:auto;"><i class="ti ti-trash" aria-hidden="true"></i> Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div id="section-actions" class="section">
+    <div class="tab-header"><h2>Actions</h2><button class="btn btn-primary" onclick="openForm('action')"><i class="ti ti-plus" aria-hidden="true"></i> Add Action</button></div>
+    <div id="action-list"><div class="spinner"><i class="ti ti-loader-2"></i> Loading…</div></div>
+    <div id="action-form" class="form-card editing" style="display:none;">
+      <div class="form-title"><i class="ti ti-bolt" aria-hidden="true"></i> <span id="action-form-title">Add Action</span></div>
+      <input type="hidden" id="action-id">
+      <div class="form-grid">
+        <div class="form-group form-full"><label class="form-label">Title <span class="req">*</span></label><input type="text" id="action-title" placeholder="e.g. Complete BAHR Authority Build"></div>
+        <div class="form-group"><label class="form-label">Type</label><select id="action-type"><option>Immediate</option><option>Risk Mgmt</option><option>Planning</option><option>Tracking</option></select></div>
+        <div class="form-group"><label class="form-label">Due Date</label><input type="text" id="action-due" placeholder="e.g. Jun 30, 2026 or Ongoing"></div>
+        <div class="form-group form-full"><label class="form-label">Description</label><textarea id="action-desc" placeholder="Additional detail…"></textarea></div>
+        <div class="form-group"><div class="checkbox-row"><input type="checkbox" id="action-completed"><label for="action-completed">Mark as completed</label></div></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="saveRecord('action')"><i class="ti ti-check" aria-hidden="true"></i> Save</button>
+        <button class="btn btn-secondary" onclick="closeForm('action')">Cancel</button>
+        <button class="btn btn-danger btn-sm" id="action-delete-btn" onclick="deleteRecord('action')" style="display:none;margin-left:auto;"><i class="ti ti-trash" aria-hidden="true"></i> Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTIONS -->
+  <div id="section-questions" class="section">
+    <div class="tab-header"><h2>Open Questions</h2><button class="btn btn-primary" onclick="openForm('question')"><i class="ti ti-plus" aria-hidden="true"></i> Add Question</button></div>
+    <div id="question-list"><div class="spinner"><i class="ti ti-loader-2"></i> Loading…</div></div>
+    <div id="question-form" class="form-card editing" style="display:none;">
+      <div class="form-title"><i class="ti ti-help" aria-hidden="true"></i> <span id="q-form-title">Add Question</span></div>
+      <input type="hidden" id="q-id">
+      <div class="form-grid">
+        <div class="form-group form-full"><label class="form-label">Question <span class="req">*</span></label><textarea id="q-text" placeholder="Describe the open question…"></textarea></div>
+        <div class="form-group"><label class="form-label">Owner / Raised by</label><input type="text" id="q-owner" list="owners-list" placeholder="e.g. NPD, Architecture team"></div>
+        <div class="form-group"><label class="form-label">Raised Date</label><input type="text" id="q-date" placeholder="e.g. Jun 18, 2026"></div>
+        <div class="form-group"><div class="checkbox-row"><input type="checkbox" id="q-resolved"><label for="q-resolved">Mark as resolved</label></div></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="saveRecord('question')"><i class="ti ti-check" aria-hidden="true"></i> Save</button>
+        <button class="btn btn-secondary" onclick="closeForm('question')">Cancel</button>
+        <button class="btn btn-danger btn-sm" id="q-delete-btn" onclick="deleteRecord('question')" style="display:none;margin-left:auto;"><i class="ti ti-trash" aria-hidden="true"></i> Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODEL VERSIONS -->
+  <div id="section-model" class="section">
+    <div class="tab-header"><h2>Model Versions</h2><button class="btn btn-primary" onclick="openForm('model')"><i class="ti ti-plus" aria-hidden="true"></i> Add Version</button></div>
+    <div id="model-list"><div class="spinner"><i class="ti ti-loader-2"></i> Loading…</div></div>
+    <div id="model-form" class="form-card editing" style="display:none;">
+      <div class="form-title"><i class="ti ti-versions" aria-hidden="true"></i> <span id="model-form-title">Add Model Version</span></div>
+      <input type="hidden" id="model-id">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Version <span class="req">*</span></label><input type="text" id="model-version" placeholder="e.g. V6.3"></div>
+        <div class="form-group"><label class="form-label">Status</label><select id="model-status"><option>Planned</option><option>In Progress</option><option>Complete</option></select></div>
+        <div class="form-group"><label class="form-label">Planned Date</label><input type="text" id="model-date" placeholder="e.g. Sep 1, 2026"></div>
+        <div class="form-group"><label class="form-label">Date Range</label><input type="text" id="model-range" placeholder="e.g. Sep-Oct 2026"></div>
+        <div class="form-group form-full"><label class="form-label">Notes</label><textarea id="model-notes" placeholder="Describe the model version…"></textarea></div>
+        <div class="form-group form-full"><label class="form-label">Build Steps <small style="color:var(--text3)">(one per line)</small></label><textarea id="model-steps-input" rows="6" placeholder="Step 1&#10;Step 2&#10;Step 3"></textarea></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="saveRecord('model')"><i class="ti ti-check" aria-hidden="true"></i> Save</button>
+        <button class="btn btn-secondary" onclick="closeForm('model')">Cancel</button>
+        <button class="btn btn-danger btn-sm" id="model-delete-btn" onclick="deleteRecord('model')" style="display:none;margin-left:auto;"><i class="ti ti-trash" aria-hidden="true"></i> Delete</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- datalists populated from API -->
+<datalist id="owners-list"></datalist>
+<datalist id="teams-list"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = {
+  deliverable: '/api/deliverables',
+  milestone:   '/api/milestones',
+  risk:        '/api/risks',
+  action:      '/api/actions',
+  question:    '/api/questions',
+  model:       '/api/models',
+};
+
+let cache = {};
+let lookups = {};
+
+async function apiFetch(url, opts={}) {
+  const r = await fetch(url, {headers:{'Content-Type':'application/json'},...opts});
+  return r.json();
+}
+
+async function loadLookups() {
+  lookups = await apiFetch('/api/lookups');
+  const ol = document.getElementById('owners-list');
+  const tl = document.getElementById('teams-list');
+  ol.innerHTML = lookups.owners.map(o=>`<option value="${o.name}">`).join('');
+  tl.innerHTML = lookups.teams.map(t=>`<option value="${t.name}">`).join('');
+}
+
+async function loadData(type) {
+  cache[type] = await apiFetch(API[type]);
+  renderList(type);
+}
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('section-'+tab).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(!cache[tab]) loadData(tab);
+}
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = (type==='success'?'✓ ':'✗ ') + msg;
+  t.className = 'toast show ' + type;
+  setTimeout(()=>t.className='toast', 2800);
+}
+
+// ── BADGES ──
+function statusBadge(s){const m={done:'badge-green',prog:'badge-blue',plan:'badge-gray'},l={done:'Done',prog:'In Progress',plan:'Planned'};return `<span class="badge ${m[s]||'badge-gray'}">${l[s]||s}</span>`;}
+function healthBadge(h){const m={Green:'badge-green',Amber:'badge-amber',Red:'badge-red'};return `<span class="badge ${m[h]||'badge-gray'}">${h}</span>`;}
+function severityBadge(s){const m={High:'badge-red',Medium:'badge-amber',Low:'badge-gray'};return `<span class="badge ${m[s]||'badge-gray'}">${s}</span>`;}
+function typeBadge(t){const m={Immediate:'badge-red','Risk Mgmt':'badge-amber',Planning:'badge-blue',Tracking:'badge-gray'};return `<span class="badge ${m[t]||'badge-gray'}">${t}</span>`;}
+
+// ── RENDER LISTS ──
+function renderList(type) {
+  const data = cache[type] || [];
+  const el = document.getElementById(type+'-list');
+  if(!el) return;
+  if(!data.length) { el.innerHTML=`<div class="empty-state"><i class="ti ti-inbox"></i>No ${type}s yet</div>`; return; }
+
+  if(type==='deliverable') {
+    const env=document.getElementById('dlv-filter-env').value;
+    const status=document.getElementById('dlv-filter-status').value;
+    const search=(document.getElementById('dlv-search').value||'').toLowerCase();
+    const list=data.filter(d=>(!env||d.env===env)&&(!status||d.status===status)&&(!search||d.title.toLowerCase().includes(search)||(d.owner||'').toLowerCase().includes(search)));
+    el.innerHTML=list.map(d=>`<div class="record-item">
+      <div class="record-body"><div class="record-title">${d.title}${d.is_key_dependency?' <span style="color:var(--amber);font-size:12px;">★</span>':''}</div>
+      <div class="record-meta">${d.env} · ${d.owner||'—'} · ${d.target_date||'TBD'}</div></div>
+      <div style="display:flex;align-items:center;gap:8px;">${statusBadge(d.status)}<button class="btn btn-secondary btn-sm" onclick="editRecord('deliverable',${d.id})"><i class="ti ti-edit" aria-hidden="true"></i> Edit</button></div>
+    </div>`).join('');
+    return;
+  }
+  if(type==='milestone') {
+    el.innerHTML=data.map(m=>`<div class="record-item">
+      <div class="record-body"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;">${m.section}${m.team?' · '+m.team:''}</div>
+      <div class="record-title">${m.name}</div></div>
+      <div style="display:flex;align-items:center;gap:8px;">${healthBadge(m.health)}<button class="btn btn-secondary btn-sm" onclick="editRecord('milestone',${m.id})"><i class="ti ti-edit" aria-hidden="true"></i> Edit</button></div>
+    </div>`).join('');
+    return;
+  }
+  if(type==='risk') {
+    el.innerHTML=data.map(r=>`<div class="record-item">
+      <div style="font-size:12px;font-weight:600;color:var(--text3);min-width:52px;">${r.risk_ref}</div>
+      <div class="record-body"><div class="record-title">${r.title}</div><div class="record-meta">${r.category}</div></div>
+      <div style="display:flex;align-items:center;gap:8px;">${severityBadge(r.severity)}<span class="badge ${r.status==='Open'?'badge-amber':'badge-green'}">${r.status}</span>
+      <button class="btn btn-secondary btn-sm" onclick="editRecord('risk',${r.id})"><i class="ti ti-edit" aria-hidden="true"></i> Edit</button></div>
+    </div>`).join('');
+    return;
+  }
+  if(type==='action') {
+    const types=['Immediate','Risk Mgmt','Planning','Tracking'];
+    el.innerHTML=types.map(t=>{
+      const items=data.filter(a=>a.action_type===t);
+      if(!items.length) return '';
+      return `<div class="section-label">${t}</div>`+items.map(a=>`<div class="record-item" style="${a.completed?'opacity:0.55':''}">
+        <div class="record-body"><div class="record-title" style="${a.completed?'text-decoration:line-through':''}">${a.title}</div>
+        <div class="record-meta">Due: ${a.due_date||'—'}</div></div>
+        <div style="display:flex;align-items:center;gap:8px;">${a.completed?'<span class="badge badge-green">Done</span>':''}
+        <button class="btn btn-secondary btn-sm" onclick="editRecord('action',${a.id})"><i class="ti ti-edit" aria-hidden="true"></i> Edit</button></div>
+      </div>`).join('');
+    }).join('');
+    return;
+  }
+  if(type==='question') {
+    el.innerHTML=data.map(q=>`<div class="record-item">
+      <div class="record-body"><div class="record-title">${q.question}</div>
+      ${q.owner?`<div class="record-meta">Owner: ${q.owner}</div>`:''}</div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="badge ${q.resolved?'badge-green':'badge-amber'}">${q.resolved?'Resolved':'Unresolved'}</span>
+      <button class="btn btn-secondary btn-sm" onclick="editRecord('question',${q.id})"><i class="ti ti-edit" aria-hidden="true"></i> Edit</button></div>
+    </div>`).join('');
+    return;
+  }
+  if(type==='model') {
+    el.innerHTML=data.map(m=>`<div class="record-item">
+      <div style="font-size:18px;font-weight:700;color:var(--accent);min-width:56px;">${m.version}</div>
+      <div class="record-body"><div class="record-title">${m.notes||'—'}</div>
+      <div class="record-meta">${m.date_range||''}${m.planned_date?' · Planned: '+m.planned_date:''}</div></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="badge ${m.status==='In Progress'?'badge-blue':m.status==='Complete'?'badge-green':'badge-gray'}">${m.status}</span>
+      <button class="btn btn-secondary btn-sm" onclick="editRecord('model',${m.id})"><i class="ti ti-edit" aria-hidden="true"></i> Edit</button></div>
+    </div>`).join('');
+  }
+}
+
+// ── FORMS ──
+function openForm(type, data=null) {
+  document.querySelectorAll('[id$="-form"].form-card').forEach(f=>f.style.display='none');
+  const form = document.getElementById(type+'-form');
+  form.style.display='block';
+  populateForm(type, data);
+  document.getElementById(type.replace('question','q')+'-delete-btn') && (document.getElementById(type.replace('question','q')+'-delete-btn').style.display = data?'inline-flex':'none');
+  const actionDeleteBtn = document.getElementById('action-delete-btn');
+  if(type==='action' && actionDeleteBtn) actionDeleteBtn.style.display = data?'inline-flex':'none';
+  form.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function closeForm(type) {
+  document.getElementById(type+'-form').style.display='none';
+}
+
+function editRecord(type, id) {
+  const item = (cache[type]||[]).find(x=>x.id===id);
+  if(item) openForm(type, item);
+}
+
+function populateForm(type, d) {
+  const s = (id,val) => { const el=document.getElementById(id); if(el) el.value=val||''; };
+  const c = (id,val) => { const el=document.getElementById(id); if(el) el.checked=!!val; };
+
+  if(type==='deliverable') {
+    document.getElementById('dlv-form-title').textContent=d?'Edit Deliverable':'Add Deliverable';
+    s('dlv-id',d?.id||''); s('dlv-title',d?.title); s('dlv-env',d?.env||'QA');
+    s('dlv-status',d?.status||'plan'); s('dlv-target',d?.target_date); s('dlv-owner',d?.owner);
+    s('dlv-ado',d?.ado_reference); s('dlv-notes',d?.notes); c('dlv-key',d?.is_key_dependency);
+  }
+  if(type==='milestone') {
+    document.getElementById('ms-form-title').textContent=d?'Edit Milestone':'Add Milestone';
+    s('ms-id',d?.id||''); s('ms-section',d?.section); s('ms-name',d?.name);
+    s('ms-team',d?.team); s('ms-health',d?.health||'Green'); s('ms-status',d?.status||'In Progress');
+    s('ms-owner',d?.owner);
+    s('ms-current', d?.current_state?.map(x=>x.description).join('\n')||'');
+    s('ms-risks', d?.risks?.map(x=>x.description).join('\n')||'');
+    s('ms-next', d?.next_steps?.map(x=>x.description).join('\n')||'');
+    s('ms-impact', d?.business_impact?.map(x=>x.description).join('\n')||'');
+  }
+  if(type==='risk') {
+    document.getElementById('risk-form-title').textContent=d?'Edit Risk':'Add Risk';
+    s('risk-id',d?.id||''); s('risk-ref',d?.risk_ref); s('risk-title',d?.title);
+    s('risk-category',d?.category||'Resource & Dependency'); s('risk-severity',d?.severity||'High');
+    s('risk-status',d?.status||'Open'); s('risk-ado',d?.ado_reference);
+    s('risk-desc',d?.description); s('risk-blockers',d?.blockers); s('risk-comments',d?.comments);
+  }
+  if(type==='action') {
+    document.getElementById('action-form-title').textContent=d?'Edit Action':'Add Action';
+    s('action-id',d?.id||''); s('action-title',d?.title);
+    s('action-type',d?.action_type||'Immediate'); s('action-due',d?.due_date);
+    s('action-desc',d?.description); c('action-completed',d?.completed);
+  }
+  if(type==='question') {
+    document.getElementById('q-form-title').textContent=d?'Edit Question':'Add Question';
+    s('q-id',d?.id||''); s('q-text',d?.question); s('q-owner',d?.owner);
+    s('q-date',d?.raised_date); c('q-resolved',d?.resolved);
+  }
+  if(type==='model') {
+    document.getElementById('model-form-title').textContent=d?'Edit Model Version':'Add Model Version';
+    s('model-id',d?.id||''); s('model-version',d?.version); s('model-status',d?.status||'Planned');
+    s('model-date',d?.planned_date); s('model-range',d?.date_range); s('model-notes',d?.notes);
+    s('model-steps-input', d?.steps?.map(x=>x.step_description).join('\n')||'');
+  }
+}
+
+async function saveRecord(type) {
+  let body = {};
+  const g = id => (document.getElementById(id)||{}).value||'';
+  const chk = id => !!(document.getElementById(id)||{}).checked;
+
+  if(type==='deliverable') {
+    if(!g('dlv-title').trim()){showToast('Title is required','error');return;}
+    body={title:g('dlv-title'),env:g('dlv-env'),status:g('dlv-status'),target_date:g('dlv-target'),owner:g('dlv-owner'),ado_reference:g('dlv-ado'),notes:g('dlv-notes'),is_key_dependency:chk('dlv-key')};
+  }
+  if(type==='milestone') {
+    if(!g('ms-name').trim()){showToast('Name is required','error');return;}
+    body={section:g('ms-section'),name:g('ms-name'),team:g('ms-team'),health:g('ms-health'),status:g('ms-status'),owner:g('ms-owner'),current_state:g('ms-current'),risks:g('ms-risks'),next_steps:g('ms-next'),business_impact:g('ms-impact')};
+  }
+  if(type==='risk') {
+    if(!g('risk-ref').trim()||!g('risk-title').trim()){showToast('Reference and Title are required','error');return;}
+    body={risk_ref:g('risk-ref'),title:g('risk-title'),category:g('risk-category'),severity:g('risk-severity'),status:g('risk-status'),ado_reference:g('risk-ado'),description:g('risk-desc'),blockers:g('risk-blockers'),comments:g('risk-comments')};
+  }
+  if(type==='action') {
+    if(!g('action-title').trim()){showToast('Title is required','error');return;}
+    body={title:g('action-title'),action_type:g('action-type'),due_date:g('action-due'),description:g('action-desc'),completed:chk('action-completed')};
+  }
+  if(type==='question') {
+    if(!g('q-text').trim()){showToast('Question is required','error');return;}
+    body={question:g('q-text'),owner:g('q-owner'),raised_date:g('q-date'),resolved:chk('q-resolved')};
+  }
+  if(type==='model') {
+    if(!g('model-version').trim()){showToast('Version is required','error');return;}
+    const steps=g('model-steps-input').split('\n').filter(s=>s.trim()).map((s,i)=>({step_order:i+1,step_description:s.trim()}));
+    body={version:g('model-version'),status:g('model-status'),planned_date:g('model-date'),date_range:g('model-range'),notes:g('model-notes'),steps};
+  }
+
+  const idField = type==='question'?'q-id':type+'-id';
+  const id = document.getElementById(idField)?.value;
+  try {
+    if(id) {
+      await apiFetch(`${API[type]}/${id}`,{method:'PUT',body:JSON.stringify(body)});
+      showToast(`${type} updated`);
+    } else {
+      await apiFetch(API[type],{method:'POST',body:JSON.stringify(body)});
+      showToast(`${type} added`);
+    }
+    closeForm(type);
+    await loadData(type);
+  } catch(e) { showToast('Save failed — check the server','error'); }
+}
+
+async function deleteRecord(type) {
+  const idField = type==='question'?'q-id':type+'-id';
+  const id = document.getElementById(idField)?.value;
+  if(!id||!confirm(`Delete this ${type}?`)) return;
+  try {
+    await apiFetch(`${API[type]}/${id}`,{method:'DELETE'});
+    showToast(`${type} deleted`);
+    closeForm(type);
+    await loadData(type);
+  } catch(e) { showToast('Delete failed','error'); }
+}
+
+// Init
+loadLookups();
+loadData('deliverable');
+</script>
+</body>
+</html>

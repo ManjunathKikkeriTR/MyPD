@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Program Delivery Dashboard</title>
+<link rel="stylesheet" href="https://unpkg.com/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg:#f8f9fa;--surface:#fff;--surface2:#f1f3f5;--border:rgba(0,0,0,0.1);
+    --text:#1a1a2e;--text2:#555;--text3:#888;
+    --green:#22c55e;--green-bg:#dcfce7;--green-text:#15803d;
+    --amber:#f59e0b;--amber-bg:#fef3c7;--amber-text:#92400e;
+    --red:#ef4444;--red-bg:#fee2e2;--red-text:#991b1b;
+    --blue:#3b82f6;--blue-bg:#dbeafe;--blue-text:#1e40af;
+    --purple:#8b5cf6;--purple-bg:#ede9fe;--purple-text:#5b21b6;
+    --accent:#2563eb;--radius:10px;--radius-sm:6px;
+  }
+  @media(prefers-color-scheme:dark){:root{
+    --bg:#0f172a;--surface:#1e293b;--surface2:#334155;--border:rgba(255,255,255,0.1);
+    --text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+    --green-bg:#14532d;--green-text:#86efac;--amber-bg:#451a03;--amber-text:#fcd34d;
+    --red-bg:#450a0a;--red-text:#fca5a5;--blue-bg:#1e3a5f;--blue-text:#93c5fd;
+    --purple-bg:#3b0764;--purple-text:#c4b5fd;
+  }}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;}
+  .header{background:var(--surface);border-bottom:1px solid var(--border);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;}
+  .header-title{font-size:20px;font-weight:600;}
+  .header-sub{font-size:13px;color:var(--text3);margin-top:2px;}
+  .header-right{display:flex;align-items:center;gap:10px;}
+  .header-badge{background:var(--blue-bg);color:var(--blue-text);font-size:12px;font-weight:500;padding:4px 12px;border-radius:20px;}
+  .manage-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:var(--accent);color:#fff;border-radius:6px;font-size:13px;font-weight:500;text-decoration:none;transition:background 0.15s;}
+  .manage-btn:hover{background:#1d4ed8;}
+  .nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;display:flex;}
+  .nav-btn{padding:12px 18px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all 0.15s;}
+  .nav-btn:hover{color:var(--text);}
+  .nav-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+  .main{padding:24px 28px;max-width:1200px;}
+  .section{display:none;}.section.active{display:block;}
+  .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px;}
+  .metric-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;}
+  .metric-label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+  .metric-value{font-size:28px;font-weight:600;line-height:1;}
+  .metric-sub{font-size:12px;color:var(--text3);margin-top:4px;}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;}
+  .card-title{font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .card-title i{color:var(--text3);font-size:16px;}
+  .badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;}
+  .badge-green{background:var(--green-bg);color:var(--green-text);}
+  .badge-amber{background:var(--amber-bg);color:var(--amber-text);}
+  .badge-red{background:var(--red-bg);color:var(--red-text);}
+  .badge-blue{background:var(--blue-bg);color:var(--blue-text);}
+  .badge-purple{background:var(--purple-bg);color:var(--purple-text);}
+  .badge-gray{background:var(--surface2);color:var(--text2);}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;font-weight:500;color:var(--text3);font-size:11px;text-transform:uppercase;letter-spacing:0.5px;padding:0 0 10px 0;border-bottom:1px solid var(--border);}
+  td{padding:10px 0;border-bottom:1px solid var(--border);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td:not(:first-child){padding-left:12px;}th:not(:first-child){padding-left:12px;}
+  .section-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin:20px 0 10px;}
+  .risk-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+  .risk-row:last-child{border-bottom:none;}
+  .risk-ref{font-size:11px;font-weight:600;color:var(--text3);min-width:48px;}
+  .milestone-item{padding:12px 0;border-bottom:1px solid var(--border);}
+  .milestone-item:last-child{border-bottom:none;}
+  .gantt-wrap{overflow-x:auto;}
+  .gantt-table{min-width:700px;}
+  .spinner{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--text3);font-size:13px;gap:8px;}
+  .chart-wrap{position:relative;width:100%;height:240px;}
+  @media(max-width:700px){.main{padding:16px;}.grid-2{grid-template-columns:1fr;}.header{padding:14px 16px;}.nav{padding:0 10px;}.nav-btn{padding:10px 10px;font-size:12px;}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">Program Delivery Dashboard</div>
+    <div class="header-sub">Person Authority Build &amp; Model Release Program</div>
+  </div>
+  <div class="header-right">
+    <div class="header-badge" id="iteration-badge">Loading…</div>
+    <a href="/form" class="manage-btn">
+      <i class="ti ti-edit" aria-hidden="true"></i> Manage Data
+    </a>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showTab('overview',this)"><i class="ti ti-dashboard"></i> Overview</button>
+  <button class="nav-btn" onclick="showTab('deliverables',this)"><i class="ti ti-list-check"></i> Deliverables</button>
+  <button class="nav-btn" onclick="showTab('milestones',this)"><i class="ti ti-flag"></i> Milestones</button>
+  <button class="nav-btn" onclick="showTab('risks',this)"><i class="ti ti-alert-triangle"></i> Risks &amp; Actions</button>
+  <button class="nav-btn" onclick="showTab('model',this)"><i class="ti ti-versions"></i> Model Releases</button>
+</div>
+
+<div class="main">
+
+  <!-- OVERVIEW -->
+  <div id="section-overview" class="section active">
+    <div class="metric-grid" id="metrics-grid"><div class="spinner"><i class="ti ti-loader-2"></i> Loading…</div></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-chart-donut" aria-hidden="true"></i> Deliverable Status</div>
+        <div class="chart-wrap"><canvas id="statusChart" role="img" aria-label="Deliverable status donut chart"></canvas></div>
+        <div id="status-legend" style="display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:12px;color:var(--text2);flex-wrap:wrap;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-timeline" aria-hidden="true"></i> Deliverables by Quarter</div>
+        <div class="chart-wrap"><canvas id="timelineChart" role="img" aria-label="Deliverables per quarter bar chart"></canvas></div>
+        <div style="display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:12px;color:var(--text2);">
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#22c55e;margin-right:4px;"></span>QA</span>
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#8b5cf6;margin-right:4px;"></span>Prod</span>
+        </div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-flag" aria-hidden="true"></i> Current Sprint Milestones</div>
+        <div id="overview-milestones"><div class="spinner"><i class="ti ti-loader-2"></i></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Open Risks</div>
+        <div id="overview-risks"><div class="spinner"><i class="ti ti-loader-2"></i></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-bolt" aria-hidden="true"></i> Immediate Actions</div>
+      <div id="overview-actions"><div class="spinner"><i class="ti ti-loader-2"></i></div></div>
+    </div>
+  </div>
+
+  <!-- DELIVERABLES -->
+  <div id="section-deliverables" class="section">
+    <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center;">
+      <select id="filterEnv" onchange="renderDeliverableTable()" style="font-size:13px;padding:7px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);">
+        <option value="">All Environments</option><option value="QA">QA</option><option value="Prod">Prod</option>
+      </select>
+      <select id="filterStatus" onchange="renderDeliverableTable()" style="font-size:13px;padding:7px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);">
+        <option value="">All Statuses</option><option value="done">Done</option><option value="prog">In Progress</option><option value="plan">Planned</option>
+      </select>
+      <span id="dlv-count" style="font-size:13px;color:var(--text3);margin-left:auto;"></span>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div class="gantt-wrap">
+        <table class="gantt-table" style="border-collapse:collapse;width:100%;">
+          <thead>
+            <tr style="background:var(--surface2);">
+              <th style="padding:10px 16px;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text3);font-weight:500;width:38%;border-bottom:1px solid var(--border);">Deliverable</th>
+              <th style="padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text3);font-weight:500;border-bottom:1px solid var(--border);">Env</th>
+              <th style="padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text3);font-weight:500;border-bottom:1px solid var(--border);">Status</th>
+              <th style="padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text3);font-weight:500;border-bottom:1px solid var(--border);">Owner</th>
+              <th style="padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text3);font-weight:500;border-bottom:1px solid var(--border);">Target</th>
+            </tr>
+          </thead>
+          <tbody id="deliverables-body"><tr><td colspan="5"><div class="spinner"><i class="ti ti-loader-2"></i> Loading…</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MILESTONES -->
+  <div id="section-milestones" class="section">
+    <div id="milestones-detail"><div class="spinner"><i class="ti ti-loader-2"></i> Loading…</div></div>
+  </div>
+
+  <!-- RISKS & ACTIONS -->
+  <div id="section-risks" class="section">
+    <div class="section-label">Open Risks</div>
+    <div class="card" style="margin-bottom:18px;"><div id="risks-table"><div class="spinner"><i class="ti ti-loader-2"></i></div></div></div>
+    <div class="grid-2">
+      <div class="card"><div class="card-title"><i class="ti ti-bolt" aria-hidden="true"></i> Immediate</div><div id="actions-immediate"></div></div>
+      <div class="card"><div class="card-title"><i class="ti ti-shield" aria-hidden="true"></i> Risk Management</div><div id="actions-risk"></div></div>
+    </div>
+    <div class="grid-2" style="margin-top:18px;">
+      <div class="card"><div class="card-title"><i class="ti ti-map" aria-hidden="true"></i> Planning</div><div id="actions-planning"></div></div>
+      <div class="card"><div class="card-title"><i class="ti ti-chart-line" aria-hidden="true"></i> Tracking</div><div id="actions-tracking"></div></div>
+    </div>
+    <div class="section-label" style="margin-top:24px;">Open Questions</div>
+    <div class="card"><div id="questions-list"></div></div>
+  </div>
+
+  <!-- MODEL RELEASES -->
+  <div id="section-model" class="section">
+    <div class="section-label">Model Release Pipeline</div>
+    <div class="card" style="margin-bottom:18px;"><div id="model-pipeline" style="display:flex;align-items:center;gap:0;flex-wrap:wrap;"></div></div>
+    <div class="section-label">V4.8 Build Steps</div>
+    <div class="card"><div id="model-steps"></div></div>
+  </div>
+
+</div>
+
+<script>
+let allDeliverables=[], allMilestones=[], allRisks=[], allActions=[], allQuestions=[], allModels=[];
+let statusChart=null, timelineChart=null;
+
+async function api(path){ const r=await fetch(path); return r.json(); }
+
+async function loadAll(){
+  [allDeliverables, allMilestones, allRisks, allActions, allQuestions, allModels] = await Promise.all([
+    api('/api/deliverables'), api('/api/milestones'), api('/api/risks'),
+    api('/api/actions'), api('/api/questions'), api('/api/models')
+  ]);
+  const lookups = await api('/api/lookups');
+  const current = lookups.iterations.find(i=>i.is_current);
+  document.getElementById('iteration-badge').textContent = current ? current.label : 'Current Sprint';
+  renderOverview(); renderDeliverableTable(); renderMilestonesDetail();
+  renderRisksTab(); renderModelTab();
+}
+
+function showTab(tab, btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('section-'+tab).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+// ── BADGES ──
+function statusBadge(s){
+  const m={done:'badge-green',prog:'badge-blue',plan:'badge-gray'};
+  const l={done:'Done',prog:'In Progress',plan:'Planned'};
+  return `<span class="badge ${m[s]||'badge-gray'}">${l[s]||s}</span>`;
+}
+function envBadge(e){ return e==='QA'?'<span class="badge badge-blue">QA</span>':'<span class="badge badge-purple">Prod</span>';}
+function healthBadge(h){ const m={Green:'badge-green',Amber:'badge-amber',Red:'badge-red'}; return `<span class="badge ${m[h]||'badge-gray'}">${h}</span>`;}
+function severityBadge(s){ const m={High:'badge-red',Medium:'badge-amber',Low:'badge-gray'}; return `<span class="badge ${m[s]||'badge-gray'}">${s}</span>`;}
+function typeBadge(t){ const m={Immediate:'badge-red','Risk Mgmt':'badge-amber',Planning:'badge-blue',Tracking:'badge-gray'}; return `<span class="badge ${m[t]||'badge-gray'}">${t}</span>`;}
+
+// ── OVERVIEW ──
+function renderOverview(){
+  const total=allDeliverables.length;
+  const done=allDeliverables.filter(d=>d.status==='done').length;
+  const prog=allDeliverables.filter(d=>d.status==='prog').length;
+  const plan=allDeliverables.filter(d=>d.status==='plan').length;
+  const openRisks=allRisks.filter(r=>r.status==='Open').length;
+  const highRisks=allRisks.filter(r=>r.status==='Open'&&r.severity==='High').length;
+  const openActions=allActions.filter(a=>!a.completed).length;
+  const immed=allActions.filter(a=>a.action_type==='Immediate'&&!a.completed).length;
+  document.getElementById('metrics-grid').innerHTML=`
+    <div class="metric-card"><div class="metric-label">Total Deliverables</div><div class="metric-value">${total}</div><div class="metric-sub">QA + Prod tracks</div></div>
+    <div class="metric-card"><div class="metric-label">Completed</div><div class="metric-value" style="color:var(--green)">${done}</div><div class="metric-sub">${Math.round(done/total*100)}% done</div></div>
+    <div class="metric-card"><div class="metric-label">In Progress</div><div class="metric-value" style="color:var(--blue)">${prog}</div><div class="metric-sub">Active now</div></div>
+    <div class="metric-card"><div class="metric-label">Planned</div><div class="metric-value" style="color:var(--text3)">${plan}</div><div class="metric-sub">Upcoming</div></div>
+    <div class="metric-card"><div class="metric-label">Open Risks</div><div class="metric-value" style="color:var(--red)">${openRisks}</div><div class="metric-sub">${highRisks} High severity</div></div>
+    <div class="metric-card"><div class="metric-label">Open Actions</div><div class="metric-value" style="color:var(--amber)">${openActions}</div><div class="metric-sub">${immed} Immediate</div></div>`;
+
+  // Charts
+  const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+  const tc=isDark?'#64748b':'#888', gc=isDark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.07)';
+  if(statusChart){statusChart.destroy();} 
+  statusChart=new Chart(document.getElementById('statusChart'),{
+    type:'doughnut',
+    data:{labels:['Done','In Progress','Planned'],datasets:[{data:[done,prog,plan],backgroundColor:['#22c55e','#3b82f6','#94a3b8'],borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'65%'}
+  });
+  document.getElementById('status-legend').innerHTML=
+    `<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#22c55e;margin-right:4px;"></span>Done (${done})</span>
+     <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#3b82f6;margin-right:4px;"></span>In Progress (${prog})</span>
+     <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#94a3b8;margin-right:4px;"></span>Planned (${plan})</span>`;
+
+  // Quarter chart
+  function qOf(d){ const t=d.target_date||''; if(/Jan|Feb|Mar/i.test(t))return 0; if(/Apr|May|Jun/i.test(t))return 1; if(/Jul|Aug|Sep/i.test(t))return 2; return 3; }
+  const qaQ=[0,0,0,0], prodQ=[0,0,0,0];
+  allDeliverables.forEach(d=>{ const q=qOf(d); (d.env==='QA'?qaQ:prodQ)[q]++; });
+  if(timelineChart){timelineChart.destroy();}
+  timelineChart=new Chart(document.getElementById('timelineChart'),{
+    type:'bar',
+    data:{labels:['Q1 2026','Q2 2026','Q3 2026','Q4 2026'],datasets:[
+      {label:'QA',data:qaQ,backgroundColor:'#22c55e'},{label:'Prod',data:prodQ,backgroundColor:'#8b5cf6'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{stacked:true,ticks:{color:tc,autoSkip:false,maxRotation:0},grid:{display:false}},y:{stacked:true,ticks:{color:tc,stepSize:5},grid:{color:gc}}}}
+  });
+
+  // Milestones snippet
+  document.getElementById('overview-milestones').innerHTML=allMilestones.slice(0,4).map(m=>`
+    <div class="milestone-item">
+      <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">${m.section}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:13px;font-weight:500;">${m.name}</div>${healthBadge(m.health)}
+      </div>
+      ${m.current_state&&m.current_state[0]?`<div style="font-size:12px;color:var(--text2);margin-top:4px;">${m.current_state[0].description}</div>`:''}
+    </div>`).join('');
+
+  // Risks snippet
+  document.getElementById('overview-risks').innerHTML=allRisks.filter(r=>r.status==='Open').map(r=>`
+    <div class="risk-row">
+      <div class="risk-ref">${r.risk_ref}</div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:500;">${r.title}</div><div style="font-size:12px;color:var(--text3);margin-top:2px;">${r.category}</div></div>
+      ${severityBadge(r.severity)}
+    </div>`).join('');
+
+  // Actions snippet
+  const immedActions=allActions.filter(a=>a.action_type==='Immediate'&&!a.completed);
+  document.getElementById('overview-actions').innerHTML=`<table>
+    <thead><tr><th>Action</th><th>Type</th><th>Due</th></tr></thead>
+    <tbody>${immedActions.map(a=>`<tr><td>${a.title}</td><td>${typeBadge(a.action_type)}</td><td style="color:var(--text3);white-space:nowrap;">${a.due_date||'—'}</td></tr>`).join('')}</tbody>
+  </table>`;
+}
+
+// ── DELIVERABLES TABLE ──
+function renderDeliverableTable(){
+  const env=document.getElementById('filterEnv').value;
+  const status=document.getElementById('filterStatus').value;
+  const list=allDeliverables.filter(d=>(!env||d.env===env)&&(!status||d.status===status));
+  document.getElementById('dlv-count').textContent=list.length+' item'+(list.length!==1?'s':'');
+  document.getElementById('deliverables-body').innerHTML=list.map(d=>`
+    <tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:10px 16px;font-weight:${d.is_key_dependency?'600':'400'};">
+        ${d.title} ${d.is_key_dependency?'<span style="color:var(--amber);font-size:11px;margin-left:4px;">★</span>':''}
+      </td>
+      <td style="padding:10px 12px;">${envBadge(d.env)}</td>
+      <td style="padding:10px 12px;">${statusBadge(d.status)}</td>
+      <td style="padding:10px 12px;font-size:12px;color:var(--text3);">${d.owner||'—'}</td>
+      <td style="padding:10px 12px;font-size:12px;color:var(--text3);white-space:nowrap;">${d.target_date||'TBD'}</td>
+    </tr>`).join('');
+}
+
+// ── MILESTONES DETAIL ──
+function renderMilestonesDetail(){
+  document.getElementById('milestones-detail').innerHTML=allMilestones.map(m=>`
+    <div class="card" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div>
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">${m.section}${m.team?' · '+m.team:''}</div>
+          <div style="font-size:15px;font-weight:600;">${m.name}</div>
+        </div>${healthBadge(m.health)}
+      </div>
+      ${m.current_state&&m.current_state.length?`<div style="margin-bottom:10px;"><div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Current state</div>${m.current_state.map(c=>`<div style="font-size:13px;color:var(--text2);margin-bottom:4px;padding-left:10px;border-left:2px solid var(--border);">${c.description}</div>`).join('')}</div>`:''}
+      ${m.risks&&m.risks.filter(r=>r.description&&r.description!=='Nothing at the moment.').length?`<div style="margin-bottom:10px;"><div style="font-size:11px;font-weight:600;color:var(--red-text);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Risks</div>${m.risks.map(r=>`<div style="font-size:13px;color:var(--red-text);margin-bottom:4px;padding-left:10px;border-left:2px solid var(--red);">${r.description}</div>`).join('')}</div>`:''}
+      ${m.next_steps&&m.next_steps.length?`<div><div style="font-size:11px;font-weight:600;color:var(--blue-text);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Next steps</div>${m.next_steps.map(n=>`<div style="font-size:13px;color:var(--text2);margin-bottom:4px;padding-left:10px;border-left:2px solid var(--blue);">${n.description}</div>`).join('')}</div>`:''}
+    </div>`).join('');
+}
+
+// ── RISKS TAB ──
+function renderRisksTab(){
+  const open=allRisks.filter(r=>r.status==='Open');
+  document.getElementById('risks-table').innerHTML=`<table>
+    <thead><tr><th>Ref</th><th>Title</th><th>Category</th><th>Severity</th><th>Status</th></tr></thead>
+    <tbody>${open.map(r=>`<tr>
+      <td style="font-size:12px;font-weight:600;color:var(--text3);">${r.risk_ref}</td>
+      <td><div style="font-weight:500;">${r.title}</div>${r.description?`<div style="font-size:12px;color:var(--text3);margin-top:2px;">${r.description.substring(0,100)}${r.description.length>100?'…':''}</div>`:''}</td>
+      <td><span class="badge badge-blue">${r.category}</span></td>
+      <td>${severityBadge(r.severity)}</td>
+      <td><span class="badge badge-amber">${r.status}</span></td>
+    </tr>`).join('')}</tbody></table>`;
+
+  ['Immediate','Risk Mgmt','Planning','Tracking'].forEach(type=>{
+    const id={'Immediate':'actions-immediate','Risk Mgmt':'actions-risk','Planning':'actions-planning','Tracking':'actions-tracking'}[type];
+    const items=allActions.filter(a=>a.action_type===type);
+    document.getElementById(id).innerHTML=items.map(a=>`
+      <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+        <i class="ti ti-point-filled" style="color:var(--text3);font-size:14px;margin-top:2px;" aria-hidden="true"></i>
+        <div style="${a.completed?'opacity:0.5;text-decoration:line-through':''}">
+          <div style="font-size:13px;font-weight:500;">${a.title}</div>
+          <div style="font-size:12px;color:var(--text3);">${a.due_date||'—'}</div>
+        </div>
+      </div>`).join('');
+  });
+
+  const openQs=allQuestions.filter(q=>!q.resolved);
+  document.getElementById('questions-list').innerHTML=openQs.length
+    ? openQs.map((q,i)=>`<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+        <div style="font-size:11px;font-weight:600;color:var(--text3);min-width:20px;">Q${i+1}</div>
+        <div style="flex:1;font-size:13px;">${q.question}</div>
+        <span class="badge badge-amber">Unresolved</span>
+      </div>`).join('')
+    : '<div style="color:var(--text3);font-size:13px;padding:16px 0;">All questions resolved ✓</div>';
+}
+
+// ── MODEL TAB ──
+function renderModelTab(){
+  const pipeline=document.getElementById('model-pipeline');
+  pipeline.innerHTML=allModels.map((m,i)=>`
+    ${i>0?'<div style="font-size:20px;color:var(--text3);padding:0 6px;">→</div>':''}
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div style="border:1px solid ${m.status==='In Progress'?'var(--blue)':'var(--border)'};border-radius:6px;padding:10px 14px;text-align:center;min-width:120px;background:${m.status==='In Progress'?'var(--blue-bg)':'var(--surface)'};">
+        <div style="font-size:16px;font-weight:600;color:${m.status==='In Progress'?'var(--blue-text)':'var(--text)'};">${m.version}</div>
+        <span class="badge ${m.status==='In Progress'?'badge-blue':m.status==='Complete'?'badge-green':'badge-gray'}" style="margin-top:4px;">${m.status}</span>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px;">${m.date_range||''}</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:4px;max-width:120px;">${m.notes||''}</div>
+      </div>
+    </div>`).join('');
+
+  const v48=allModels.find(m=>m.version==='V4.8');
+  if(v48&&v48.steps&&v48.steps.length){
+    document.getElementById('model-steps').innerHTML=`<table>
+      <thead><tr><th>#</th><th>Step</th></tr></thead>
+      <tbody>${v48.steps.map(s=>`<tr><td style="color:var(--text3);font-weight:600;">${s.step_order}</td><td>${s.step_description}</td></tr>`).join('')}</tbody>
+    </table>`;
+  }
+}
+
+loadAll();
+</script>
+</body>
+</html>
