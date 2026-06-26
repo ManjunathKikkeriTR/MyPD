@@ -301,12 +301,17 @@ async function loadData(type) {
   renderList(type);
 }
 
+const TAB_TO_TYPE = {
+  deliverables:'deliverable', milestones:'milestone', risks:'risk',
+  actions:'action', questions:'question', model:'model',
+};
 function showTab(tab, btn) {
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('section-'+tab).classList.add('active');
   if(btn) btn.classList.add('active');
-  if(!cache[tab]) loadData(tab);
+  const type = TAB_TO_TYPE[tab] || tab;
+  if(!cache[type]) loadData(type);
 }
 
 function showToast(msg, type='success') {
